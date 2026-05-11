@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REPAIROO Invoice</title>
+  <style>
+    :root {
+      --text: #17202a;
+      --muted: #667085;
+      --border: #d8dee6;
+      --surface: #ffffff;
+      --brand: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #f7f9fb;
+      font-family: Inter, "Noto Sans Arabic", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    [dir="rtl"] body,
+    body[dir="rtl"] {
+      font-family: "Noto Sans Arabic", Inter, Arial, sans-serif;
+    }
+
+    .invoice {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 16mm;
+      background: var(--surface);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      border-block-end: 3px solid var(--brand);
+      padding-block-end: 12px;
+    }
+
+    .tenant {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+    }
+
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 24px; letter-spacing: 0; }
+    h2 { font-size: 15px; margin-block: 18px 8px; }
+
+    .muted { color: var(--muted); }
+    .mono {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-block-start: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-block: 3px;
+    }
+
+    .row > :last-child {
+      text-align: end;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-block-start: 8px;
+    }
+
+    th, td {
+      padding: 8px;
+      border-block-end: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .amount { text-align: end; white-space: nowrap; }
+
+    .totals {
+      width: 82mm;
+      margin-inline-start: auto;
+      margin-block-start: 12px;
+    }
+
+    .total {
+      font-weight: 800;
+      font-size: 17px;
+      border-block-start: 2px solid var(--text);
+      margin-block-start: 5px;
+      padding-block-start: 7px;
+    }
+
+    .footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      margin-block-start: 24px;
+      border-block-start: 1px solid var(--border);
+      padding-block-start: 12px;
+    }
+
+    .qr {
+      width: 32mm;
+      height: 32mm;
+      display: block;
+    }
+
+    .barcode {
+      width: 58mm;
+      height: 14mm;
+      display: block;
+      margin-block-start: 6px;
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .invoice { margin: 0; box-shadow: none; }
+      .no-print { display: none; }
+    }
+
+    @media screen {
+      body { padding: 16px; }
+      .invoice { box-shadow: 0 8px 28px rgba(15, 23, 42, .12); }
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 0; background: #fff; }
+      .invoice {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+      .header,
+      .grid,
+      .footer {
+        grid-template-columns: 1fr;
+      }
+      .totals {
+        width: 100%;
+      }
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="invoice" data-print-size="a4">
+    <header class="header">
+      <section class="tenant">
+        <img class="logo" src="{{tenant.logoUrl}}" alt="{{tenant.displayNameEn}}" />
+        <div>
+          <h1>{{tenant.displayNameEn}}</h1>
+          <p dir="rtl">{{tenant.displayNameAr}}</p>
+          <p class="muted">{{tenant.phone}} · {{tenant.address}}</p>
+        </div>
+      </section>
+      <section>
+        <h1>Invoice</h1>
+        <p class="mono">{{invoice.number}}</p>
+        <p class="muted mono">{{invoice.issuedAt}}</p>
+      </section>
+    </header>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Customer</h2>
+        <div class="row"><span>Name</span><strong>{{customer.name}}</strong></div>
+        <div class="row"><span>Phone</span><span class="mono">{{customer.phone}}</span></div>
+        <div class="row"><span>Email</span><span>{{customer.email}}</span></div>
+      </div>
+      <div class="panel">
+        <h2>Repair Ticket</h2>
+        <div class="row"><span>Ticket</span><strong class="mono">{{job.ticketNumber}}</strong></div>
+        <div class="row"><span>Device</span><span>{{device.brand}} {{device.model}}</span></div>
+        <div class="row"><span>IMEI / Serial</span><span class="mono">{{device.imeiOrSerial}}</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Items</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Qty</th>
+            <th class="amount">Unit</th>
+            <th class="amount">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>{{line.descriptionEn}}</strong>
+              <div dir="rtl" class="muted">{{line.descriptionAr}}</div>
+            </td>
+            <td class="mono">{{line.quantity}}</td>
+            <td class="amount">{{line.unitPrice}}</td>
+            <td class="amount">{{line.total}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="totals">
+      <div class="row"><span>Subtotal</span><span>{{totals.subtotal}}</span></div>
+      <div class="row"><span>Discount</span><span>{{totals.discount}}</span></div>
+      <div class="row"><span>Tax</span><span>{{totals.tax}}</span></div>
+      <div class="row total"><span>Total</span><span>{{totals.total}}</span></div>
+      <div class="row"><span>Paid</span><span>{{totals.paid}}</span></div>
+      <div class="row"><span>Balance</span><span>{{totals.balance}}</span></div>
+    </section>
+
+    <footer class="footer">
+      <section>
+        <h2>Tracking</h2>
+        <p class="mono">{{invoice.trackingUrl}}</p>
+        <p class="muted">Thank you</p>
+        <p class="muted" dir="rtl">شكرا لكم</p>
+      </section>
+      <section>
+        <img class="qr" src="{{invoice.qrDataUrl}}" alt="Ticket tracking QR code" />
+        <img class="barcode" src="{{invoice.barcodeDataUrl}}" alt="Invoice barcode" />
+      </section>
+    </footer>
+  </main>
+</body>
+</html>

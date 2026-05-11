@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REPAIROO Receipt</title>
+  <style>
+    :root {
+      --paper-width: 80mm;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #fff;
+      font-family: Inter, "Noto Sans Arabic", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    [dir="rtl"] body,
+    body[dir="rtl"] {
+      font-family: "Noto Sans Arabic", Inter, Arial, sans-serif;
+    }
+
+    .receipt {
+      width: var(--paper-width);
+      padding: 4mm;
+      margin: 0 auto;
+    }
+
+    .center { text-align: center; }
+    .muted { color: var(--muted); }
+    .mono { direction: ltr; unicode-bidi: embed; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+    .logo {
+      width: 24mm;
+      height: 14mm;
+      object-fit: contain;
+      margin-block-end: 2mm;
+    }
+
+    .rule {
+      border: 0;
+      border-block-start: 1px dashed var(--border);
+      margin: 3mm 0;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 3mm;
+      padding-block: 1mm;
+    }
+
+    .row > :last-child {
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2mm;
+      padding-block: 1.5mm;
+      border-block-end: 1px solid #eef2f7;
+    }
+
+    .item small {
+      display: block;
+      color: var(--muted);
+    }
+
+    .total {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .qr {
+      width: 28mm;
+      height: 28mm;
+      margin: 3mm auto 1mm;
+      display: block;
+    }
+
+    .barcode {
+      width: 52mm;
+      height: 12mm;
+      margin: 2mm auto;
+      display: block;
+    }
+
+    @page {
+      size: 80mm auto;
+      margin: 0;
+    }
+
+    @media print {
+      body { width: var(--paper-width); }
+      .receipt { margin: 0; }
+      .no-print { display: none; }
+    }
+
+    @media screen {
+      body { background: #f3f4f6; padding: 16px; }
+      .receipt { background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+    }
+
+    .paper-58 { --paper-width: 58mm; font-size: 11px; }
+    .paper-a4 { --paper-width: 210mm; max-width: 210mm; font-size: 14px; padding: 16mm; }
+  </style>
+</head>
+<body>
+  <main class="receipt" data-print-size="80mm">
+    <header class="center">
+      <img class="logo" src="{{tenant.logoUrl}}" alt="{{tenant.displayName}}" />
+      <strong>{{tenant.displayNameEn}}</strong>
+      <div dir="rtl">{{tenant.displayNameAr}}</div>
+      <div class="muted">{{tenant.phone}}</div>
+    </header>
+
+    <hr class="rule" />
+
+    <section>
+      <div class="row"><span>Invoice</span><span class="mono">{{invoice.number}}</span></div>
+      <div class="row"><span>Ticket</span><span class="mono">{{job.ticketNumber}}</span></div>
+      <div class="row"><span>Customer</span><span>{{customer.name}}</span></div>
+      <div class="row"><span>Phone</span><span class="mono">{{customer.phone}}</span></div>
+      <div class="row"><span>Date</span><span class="mono">{{invoice.issuedAt}}</span></div>
+    </section>
+
+    <hr class="rule" />
+
+    <section aria-label="Items">
+      <div class="item">
+        <div>
+          <strong>{{line.descriptionEn}}</strong>
+          <small dir="rtl">{{line.descriptionAr}}</small>
+          <small class="mono">{{line.quantity}} x {{line.unitPrice}}</small>
+        </div>
+        <strong>{{line.total}}</strong>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <section>
+      <div class="row"><span>Subtotal</span><span>{{totals.subtotal}}</span></div>
+      <div class="row"><span>Discount</span><span>{{totals.discount}}</span></div>
+      <div class="row"><span>Tax</span><span>{{totals.tax}}</span></div>
+      <div class="row total"><span>Total</span><span>{{totals.total}}</span></div>
+      <div class="row"><span>Paid</span><span>{{totals.paid}}</span></div>
+      <div class="row"><span>Balance</span><span>{{totals.balance}}</span></div>
+    </section>
+
+    <hr class="rule" />
+
+    <section class="center">
+      <img class="qr" src="{{invoice.qrDataUrl}}" alt="Ticket tracking QR code" />
+      <img class="barcode" src="{{invoice.barcodeDataUrl}}" alt="Invoice barcode" />
+      <div class="mono">{{invoice.trackingUrl}}</div>
+      <p>Thank you</p>
+      <p dir="rtl">شكرا لكم</p>
+    </section>
+  </main>
+</body>
+</html>

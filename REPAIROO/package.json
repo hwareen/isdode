@@ -1,0 +1,14 @@
+{
+  "name": "repairroo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runnable REPAIROO SaaS prototype with bilingual mobile-first UI and mock API.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
